@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>29/26 – Админ-панель</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border-light); }
+        .admin-tabs { display: flex; gap: 12px; margin-bottom: 28px; }
+        .tab-btn { background: transparent; border: 1px solid var(--border-light); padding: 10px 24px; border-radius: 40px; cursor: pointer; color: var(--text-soft); }
+        .tab-btn.active { background: var(--accent); color: #0f0d17; border-color: var(--accent); }
+        .tab-pane { display: none; animation: fadeIn 0.3s ease; }
+        .tab-pane.active { display: block; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .image-preview { margin-top: 12px; max-width: 120px; border-radius: 16px; border: 1px solid var(--border-light); overflow: hidden; }
+        .image-preview img { width: 100%; height: auto; }
+        .db-actions { display: flex; gap: 15px; justify-content: flex-end; margin-bottom: 20px; }
+        .db-btn { background: rgba(183, 169, 209, 0.15); border: 1px solid var(--border-light); padding: 8px 18px; border-radius: 40px; cursor: pointer; }
+        .db-btn:hover { background: var(--accent); color: #0f0d17; }
+        .question-item { background: var(--bg-card); border-radius: 20px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--border-light); }
+        .question-item:hover { border-color: var(--accent); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+        .question-text { font-weight: 600; color: var(--accent); }
+        .question-options { font-size: 0.8rem; color: var(--text-soft); margin: 10px 0; }
+        .delete-question { background: rgba(180, 70, 70, 0.8); padding: 6px 14px; border-radius: 40px; border: none; cursor: pointer; }
+        .delete-question:hover { background: #b84c4c; }
+        .empty-state { text-align: center; padding: 50px; color: var(--text-soft); }
+        .style-card-preview { margin-bottom: 20px; }
+        .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .badge { background: rgba(183, 169, 209, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; color: var(--text-soft); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-header">
+            <h1>29/26 — Онлайн-админка</h1>
+            <a href="index.html" class="cta-button" style="padding: 8px 24px; font-size: 0.9rem;">← На главную</a>
+        </div>
+        <div class="db-actions">
+            <button id="exportDataBtn" class="db-btn"> Экспорт БД</button>
+            <label for="importFileInput" class="db-btn" style="cursor:pointer;">Импорт БД</label>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;">
+        </div>
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="styles">Стили</button>
+            <button class="tab-btn" data-tab="questions">Вопросы</button>
+        </div>
+        <!-- Вкладка Стили -->
+        <div id="tab-styles" class="tab-pane active">
+            <div class="admin-form">
+                <h2> Добавить / редактировать стиль</h2>
+                <input type="hidden" id="editStyleId">
+                <div class="form-row">
+                    <div class="form-group"><label>Название</label><input type="text" id="styleName" placeholder="Например: Минимализм"></div>
+                    <div class="form-group"><label>Тип</label><select id="styleType"><option value="">--</option><option value="casual">Повседневный</option><option value="formal">Деловой</option><option value="sporty">Спортивный</option><option value="creative">Творческий</option></select></div>
+                    <div class="form-group"><label>Цвет</label><select id="colorScheme"><option value="">--</option><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="bright">Яркая</option><option value="neutral">Нейтральная</option></select></div>
+                    <div class="form-group"><label>Крой</label><select id="fitType"><option value="">--</option><option value="slim">Облегающий</option><option value="regular">Стандартный</option><option value="loose">Свободный</option><option value="oversized">Оверсайз</option></select></div>
+                    <div class="form-group"><label>Случай</label><select id="occasion"><option value="">--</option><option value="work">Работа</option><option value="date">Свидание</option><option value="party">Вечеринка</option><option value="daily">Повседневный</option></select></div>
+                    <div class="form-group"><label>Материал</label><select id="material"><option value="">--</option><option value="cotton">Хлопок</option><option value="wool">Шерсть</option><option value="synthetic">Синтетика</option><option value="leather">Кожа</option></select></div>
+                </div>
+                <div class="form-group"><label>Описание</label><textarea id="styleDescription" rows="3"></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>URL изображения</label><input type="text" id="imageUrl" placeholder="https://..."></div>
+                    <div class="form-group"><label>Или загрузить файл</label><input type="file" id="imageFile" accept="image/*"></div>
+                </div>
+                <div id="imagePreviewContainer" class="image-preview" style="display:none;"><img id="imagePreview"></div>
+                <div style="display:flex; gap:12px; margin-top:20px;">
+                    <button id="addStyleBtn" class="primary-btn">Добавить стиль</button>
+                    <button id="cancelEditBtn" class="db-btn" style="display:none;">Отмена</button>
+                </div>
+            </div>
+            <div class="admin-form"><h2>Библиотека стилей</h2><div id="stylesList" class="style-cards-grid"><div class="empty-state">Загрузка...</div></div></div>
+        </div>
+        <!-- Вкладка Вопросы -->
+        <div id="tab-questions" class="tab-pane">
+            <div class="admin-form">
+                <h2> Добавить вопрос</h2>
+                <div class="form-group"><label>Текст вопроса</label><input type="text" id="questionText" placeholder="Например: Какой стиль тебе ближе?"></div>
+                <div class="form-group"><label>Варианты (каждый с новой строки: Текст - значение)</label><textarea id="answerOptions" rows="4" placeholder="Повседневный - casual&#10;Деловой - formal"></textarea></div>
+                <button id="addQuestionBtn" class="primary-btn">Добавить вопрос</button>
+            </div>
+            <div class="admin-form"><h2> Существующие вопросы</h2><div id="questionsList"><div class="empty-state">Загрузка...</div></div></div>
+        </div>
+        <footer style="margin-top:40px; text-align:center; border-top:1px solid var(--border-light); padding-top:24px;"><p>© 2025 29/26 — данные в Firebase Cloud</p></footer>
+    </div>
+    <div id="imageModal" class="modal-image" style="display:none;"><span class="close-modal">&times;</span><img id="modalImg"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
